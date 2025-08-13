@@ -1,4 +1,4 @@
-# pip install requests pandas python-dateutil schedule
+# pip install requests pandas python-dateutil schedule python-dotenv
 import requests, time, math
 import pandas as pd
 from datetime import datetime, timedelta
@@ -8,18 +8,29 @@ import logging
 import threading
 import os
 import sys
+from dotenv import load_dotenv
+
+# 환경변수 로드
+load_dotenv()
+
+# API 키 환경변수에서 가져오기
+API_KEY = os.getenv('API_KEY')
+if not API_KEY:
+    raise ValueError("API_KEY 환경변수가 설정되지 않았습니다. .env 파일을 확인하세요.")
+
+# 설정값들
+SCHEDULE_TIME = os.getenv('SCHEDULE_TIME', '09:00')
+LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
 
 # 로깅 설정
 logging.basicConfig(
-    level=logging.INFO,
+    level=getattr(logging, LOG_LEVEL.upper()),
     format='%(asctime)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('stock_screening.log', encoding='utf-8'),
+        logging.FileHandler('../logs/stock_screening.log', encoding='utf-8'),
         logging.StreamHandler()
     ]
 )
-
-API_KEY = "rSrGyRGoESHwyrRogyaNFYWW8u4SSOlq"
 
 # 1) 입력 심볼 (예시 50개 — 필요시 수정 가능)
 symbols = [
